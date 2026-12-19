@@ -41,8 +41,7 @@
     "CHANGELOG.md",
     "src",
     "cordis.patch.yml",
-    "docs",
-    "tests"
+    "docs"
   ],
   "dsh": {
     "bundle": {
