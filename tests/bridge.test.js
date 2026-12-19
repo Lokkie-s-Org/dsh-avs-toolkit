@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import { apply } from '../index.js'
+import { apply } from '../src/index.js'
 import {
   BRIDGE_CALL_TIMEOUT_MS,
   BRIDGE_REMOTE_NS,
@@ -24,7 +24,7 @@ import {
   sanitizeProfilesPayload,
   sanitizeSessionRow,
   sanitizeSessionsPayload,
-} from '../bridge.js'
+} from '../src/bridge.js'
 import { makeHostCtx, sleep } from './support.mjs'
 
 /** A payload envelope as the MCP server wraps dicts. */

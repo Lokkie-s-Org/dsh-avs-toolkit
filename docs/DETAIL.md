@@ -147,7 +147,7 @@ entirely. It shows:
   could not be counted;
 - the configured **resource profiles** inventory.
 
-### Host bridge (`bridge.js`)
+### Host bridge (`src/bridge.js`)
 
 The data comes from a host-side Remote service in the `avsToolkit`
 namespace, installed by the plugin apply when the credentials service is
@@ -195,7 +195,7 @@ Requirements on the target DSH instance:
 The profile must not also insert an `mcp-avs` row: two entries with the
 same id compose into two MCP clients.
 
-The browser half (`client.js`) is a plain-JS `window.__ModuleLoader__` module
+The browser half (`src/client.js`) is a plain-JS `window.__ModuleLoader__` module
 (no build step): it requires the seeded `react`,
 `@deepseek-ai/dsh-client-ui-primitives`, and `@deepseek-ai/dsh-client-store`
 modules, which the prebuilt web frontend embeds. `package.json` declares

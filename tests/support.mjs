@@ -539,7 +539,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
         load: (candidate) => { cachedDescriptor = candidate },
       },
     }
-    await import('../client.js')
+    await import('../src/client.js')
   }
   const descriptor = cachedDescriptor
   const stores = []

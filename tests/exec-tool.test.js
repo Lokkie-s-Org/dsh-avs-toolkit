@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildExecTool } from '../index.js'
+import { buildExecTool } from '../src/index.js'
 import {
   OUTPUT_STUB,
   RECORDER_STUB,

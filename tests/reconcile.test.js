@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { apply } from '../index.js'
+import { apply } from '../src/index.js'
 import { makeHostCtx, sleep } from './support.mjs'
 
 const DEFAULT_ROW = {
