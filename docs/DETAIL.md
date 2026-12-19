@@ -100,36 +100,6 @@ with a naming error instead of silently falling back to PATH.
 The wrapper handles VM heartbeat renewal and readiness waiting around each
 command.
 
-### Legacy settings import
-
-An explicit **Import legacy settings** action seeds this form from the legacy
-`vm-session-toolkit` plugin's committed settings, in three steps:
-
-1. **Preview** — *Import legacy settings* reads the legacy plugin's served
-   settings (host, port, credential reference name, wrapper path/env) and
-   lists the proposed values next to the current ones. Only non-empty legacy
-   fields are proposed, so confirming never blanks a field you already set; a
-   profile without the legacy plugin shows an empty review panel instead of
-   failing.
-2. **Confirm** — *Stage import* writes the proposals into the form as draft
-   edits (the wrapper mode select follows them). Nothing is committed until
-   you press **Save**; **Discard** still rolls the drafts back.
-3. **Cancel** — closes the preview and leaves every committed and staged
-   value exactly as it was.
-
-Safety guarantees of the action:
-
-- **No token literal copy.** The import moves configuration text only — the
-  credential *reference name* (`mcpTokenEnv`), never a token value. It reads
-  nothing from and writes nothing to the credentials domain, so a stored or
-  environmental token keeps working through the reference names it already
-  answers to.
-- **The legacy installation is untouched.** The action never writes to,
-  disables, or removes the legacy `vm-session-toolkit` plugin or its
-  `mcp-vm-session` MCP row; both keep running beside this bundle until you
-  retire them yourself. Only this bundle's own volatile fields (and through
-  them its reconciled `mcp-avs` row) change.
-
 ## Settings section and live state
 
 The settings-shell entry (slot `settings.section`, id `dsh-avs-toolkit`,
@@ -230,10 +200,9 @@ coalescing, disposal) — client credential handling (write and removal success
 and refusal, post-write verification, reference invariance) — the settings
 bridge (status derivation, capability gating, payload allowlisting, TTL cache
 identity and expiry, concurrency coalescing, forced re-reads, timeouts,
-gateway registration) — the settings-section surface (registration shape,
+gateway registration) — and the settings-section surface (registration shape,
 disclosure expand/collapse on both surfaces, info-area visibility rules, load
-flows and error surfacing) — and the legacy-settings import (preview
-filtering, draft-only confirm, cancel, and the missing-legacy degradation).
+flows and error surfacing).
 Tests use stub wrapper scripts and mocked
 host/client objects; no VM or network access is needed.
 

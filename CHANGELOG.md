@@ -23,9 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Plugins page plus a dedicated *AVS Toolkit* settings entry with a live,
   allowlisted session-registry readout served through the `avsToolkit` remote
   namespace.
-- Legacy-settings import preview for migrating from the older
-  `vm-session-toolkit` plugin (reference names only; token literals never
-  travel through the import).
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
 [Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.1.0...HEAD

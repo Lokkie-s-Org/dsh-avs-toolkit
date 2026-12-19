@@ -78,7 +78,7 @@ npm run pack:dry  # npm pack --dry-run
 
 The test suite uses stub wrapper scripts and mocked host/client objects and
 covers the exec tool, MCP row reconciliation, client credential handling, the
-settings bridge, the settings-section surface, and legacy-settings import.
+settings bridge, and the settings-section surface.
 
 More detail in [docs/DETAIL.md](docs/DETAIL.md).
 

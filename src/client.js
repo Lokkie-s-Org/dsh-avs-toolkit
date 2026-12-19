@@ -45,19 +45,6 @@ window.__ModuleLoader__.load({
     const DEFAULT_TOKEN_REF = 'VM_SESSION_MCP_TOKEN'
     /** Conventional environment variable name seeded in the wrapper's env mode. */
     const DEFAULT_EXEC_ENV_NAME = 'VM_SESSION_EXEC_BIN'
-    /**
-     * Legacy plugin entry id whose committed settings can seed this bundle's
-     * form through the explicit import action. The import reads reference
-     * names only — token literals never travel through it — and never writes
-     * to, disables or removes the legacy plugin or its MCP row.
-     */
-    const LEGACY_NS = 'vm-session-toolkit'
-    /**
-     * Settings fields the legacy import may stage. The credentials domain is
-     * deliberately absent: a token literal is never proposed, staged or
-     * written by the import action.
-     */
-    const IMPORT_FIELDS = ['mcpHost', 'mcpPort', 'mcpTokenEnv', 'execBin', 'execBinEnv']
     /** Name of the virtual secret field carrying the token draft. */
     const TOKEN_FIELD = 'token'
     /** Hosts the MCP endpoint may use; must match the host-side loopback allowlist. */
@@ -138,13 +125,6 @@ window.__ModuleLoader__.load({
       disconnected: 'Disconnected',
       memoryUnit: 'MB',
       diskUnit: 'GB',
-      importSection: 'Legacy import',
-      importButton: 'Import legacy settings',
-      importHint: 'Preview the legacy vm-session-toolkit settings, then stage them into this form for review. Only reference names are imported — token literals never travel through this action — and the legacy plugin and its MCP row stay untouched.',
-      importPreviewTitle: 'Review the values to import',
-      importNothing: 'No legacy vm-session-toolkit settings were found; nothing will be staged.',
-      confirmImport: 'Stage import',
-      cancelImport: 'Cancel',
     }
 
     /** Russian copy. The locale runtime falls back per key to English. */
@@ -215,13 +195,6 @@ window.__ModuleLoader__.load({
       disconnected: 'Отключено',
       memoryUnit: 'МБ',
       diskUnit: 'ГБ',
-      importSection: 'Импорт из устаревших настроек',
-      importButton: 'Импортировать старые настройки',
-      importHint: 'Просмотрите настройки устаревшего vm-session-toolkit и перенесите их в эту форму на проверку. Импортируются только имена ссылок — литералы токенов никогда не участвуют в этом действии — а устаревший плагин и его строка MCP остаются нетронутыми.',
-      importPreviewTitle: 'Проверьте значения для импорта',
-      importNothing: 'Настройки устаревшего vm-session-toolkit не найдены; ничего не будет перенесено.',
-      confirmImport: 'Перенести',
-      cancelImport: 'Отмена',
     }
 
     /**
@@ -267,40 +240,6 @@ window.__ModuleLoader__.load({
      */
     function execKey(value) {
       return JSON.stringify([String(value?.execBin ?? ''), String(value?.execBinEnv ?? '')])
-    }
-
-    /**
-     * Locale key of the preview label for each importable settings field.
-     */
-    const IMPORT_LABELS = {
-      mcpHost: 'hostLabel',
-      mcpPort: 'portLabel',
-      mcpTokenEnv: 'tokenEnvLabel',
-      execBin: 'execBinLabel',
-      execBinEnv: 'execBinEnvLabel',
-    }
-
-    /**
-     * Build the legacy-import preview from one legacy settings snapshot: only
-     * fields carrying a non-empty value are proposed, so confirming never
-     * blanks a field the operator already set. Token literals are never among
-     * them — the snapshot carries configuration text (host, port, reference
-     * names, wrapper paths) only, never credential values.
-     * @param legacyValue - the legacy scope's committed value (possibly undefined).
-     * @returns `{found, entries}`; each entry is `{field, proposed}` with a
-     *   trimmed string proposal. `found` is false when nothing is importable.
-     */
-    function buildLegacyPreview(legacyValue) {
-      const source = legacyValue !== null && typeof legacyValue === 'object' ? legacyValue : {}
-      const entries = []
-      for (const field of IMPORT_FIELDS) {
-        const raw = source[field]
-        if (raw === null || raw === undefined) continue
-        const proposed = String(raw).trim()
-        if (proposed === '') continue
-        entries.push({ field, proposed })
-      }
-      return { found: entries.length > 0, entries }
     }
 
     /** Injected stylesheet id for the page's custom (non-primitive) pieces. */
@@ -743,8 +682,6 @@ window.__ModuleLoader__.load({
         this.credential = { ref: this.ref(), configured: false, writable: true }
         this.draftRef = this.ref()
         this.savingRef = this.draftRef
-        /** Legacy-import preview state; see beginLegacyImport and friends. */
-        this.legacyImport = { open: false, found: false, entries: [] }
         this.store = createSnapshotStore(this.projection())
         this.unsubscribe = [
           this.form.bind(() => this.form.shell()).subscribe(() => { this.publish() }),
@@ -879,65 +816,6 @@ window.__ModuleLoader__.load({
         }
       }
 
-      /**
-       * Open the legacy-import preview: read the legacy plugin's committed
-       * settings and propose only their non-empty fields. Stages nothing yet;
-       * a missing or unreadable legacy scope reads as "not found" rather than
-       * an error, so the action degrades to a manual-entry review panel.
-       */
-      beginLegacyImport() {
-        let legacyValue
-        try {
-          const legacyScope = this.ctx.configForms.get(LEGACY_NS)
-          legacyValue = legacyScope?.getSnapshot?.().value
-        } catch {
-          legacyValue = undefined
-        }
-        const preview = buildLegacyPreview(legacyValue)
-        this.legacyImport = { open: true, found: preview.found, entries: preview.entries }
-        this.store.set(this.projection())
-      }
-
-      /**
-       * Confirm the preview: stage every proposed value into the form as a
-       * draft edit — the operator still commits with Save, so nothing is
-       * written behind their back. The wrapper mode follows the staged exec
-       * fields when any exec proposal exists. No credential literal is read
-       * or written, and the legacy plugin, its MCP row and the legacy
-       * settings document are never touched.
-       */
-      confirmLegacyImport() {
-        const preview = this.legacyImport
-        if (!preview.open) return
-        const actions = this.form.actions()
-        const staged = {}
-        for (const entry of preview.entries) {
-          actions.edit(entry.field, entry.proposed)
-          staged[entry.field] = entry.proposed
-        }
-        // The wrapper mode follows the staged exec fields: an explicit path
-        // wins, then an env name; without either proposal the current mode
-        // stands.
-        if (staged.execBin !== undefined || staged.execBinEnv !== undefined) {
-          this.execMode = deriveExecMode({
-            execBin: staged.execBin ?? this.form.field('execBin')?.text ?? '',
-            execBinEnv: staged.execBinEnv ?? this.form.field('execBinEnv')?.text ?? '',
-          })
-        }
-        this.legacyImport = { open: false, found: preview.found, entries: preview.entries }
-        this.store.set(this.projection())
-      }
-
-      /**
-       * Cancel the preview: close it and leave every committed and staged
-       * value exactly as it was.
-       */
-      cancelLegacyImport() {
-        if (!this.legacyImport.open) return
-        this.legacyImport = { ...this.legacyImport, open: false }
-        this.store.set(this.projection())
-      }
-
       /** Build the page snapshot from the form shell, its fields, and the credential view. */
       projection() {
         const shell = this.form.shell()
@@ -961,7 +839,6 @@ window.__ModuleLoader__.load({
             configured: this.credential.configured,
             writable: this.credential.writable,
           },
-          legacyImport: this.legacyImport,
         }
       }
 
@@ -1130,11 +1007,6 @@ window.__ModuleLoader__.load({
           resetField: (field) => { this.form.actions().resetField(field) },
           setTokenSource: (mode) => { this.setTokenSource(mode) },
           setExecSource: (mode) => { this.setExecSource(mode) },
-          // Legacy-import preview/confirm/cancel: the action stages draft
-          // edits only; committing still goes through save().
-          beginLegacyImport: () => this.beginLegacyImport(),
-          confirmLegacyImport: () => this.confirmLegacyImport(),
-          cancelLegacyImport: () => this.cancelLegacyImport(),
           save: () => this.save(),
           discard: () => { this.form.actions().discard() },
           // A removal failure has no form-level failed state (it is not part
@@ -1262,28 +1134,9 @@ window.__ModuleLoader__.load({
           ? valueField('vst-exec-bin-env', t('execBinEnvLabel'), t('execBinEnvHint', { defaultRef: DEFAULT_EXEC_ENV_NAME }), state.execBinEnv, 'execBinEnv', undefined)
           : null,
       ),
-      h('section', { style: { display: 'grid', gap: '12px' } },
-        h('h4', { style: { margin: 0 } }, t('importSection')),
-        h('p', { className: 'vst-hint' }, t('importHint')),
-        state.legacyImport.open
-          ? h('div', { className: 'vst-card', style: { display: 'grid', gap: '8px' } },
-              h('div', { className: 'vst-info-title' }, t('importPreviewTitle')),
-              state.legacyImport.found
-                ? h('div', { className: 'vst-session-list' },
-                    state.legacyImport.entries.map((entry) => h('div', { key: entry.field, className: 'vst-detail-row' },
-                      h('span', { className: 'vst-detail-label' }, t(IMPORT_LABELS[entry.field])),
-                      h('span', null, `${displayValue(state[entry.field]?.text)} → ${entry.proposed}`))))
-                : h('p', { className: 'vst-hint' }, t('importNothing')),
-              h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'flex-end' } },
-                h(Button, { disabled: !state.legacyImport.found || disabled, onClick: props.confirmLegacyImport }, t('confirmImport')),
-                h(Button, { disabled, onClick: props.cancelLegacyImport }, t('cancelImport')),
-              ),
-            )
-          : h('div', null,
-              h(Button, { disabled, onClick: props.beginLegacyImport }, t('importButton')),
-            ),
-      )))
-      )
+    ),
+  ),
+)
     }
 
     /**

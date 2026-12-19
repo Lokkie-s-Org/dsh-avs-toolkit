@@ -276,7 +276,7 @@ test('a configured bridge renders the head row, session cards and merged profile
   assert.ok(!cardText.includes('4096'), 'the collapsed row hides the resources')
   assert.ok(hasClass(findNode(cards[0], (node) => hasClass(node, 'vst-pill-running')), 'vst-pill-running'))
   assert.ok(findNode(cards[1], (node) => hasClass(node, 'vst-pill-stopped')) !== undefined, 'a stopped row reads as a neutral pill')
-  assert.match(textOf(cards[1]), /—/, 'missing fields of the legacy row read as em dashes')
+  assert.match(textOf(cards[1]), /—/, 'missing fields of a sparse row read as em dashes')
 
   // Merged profiles block: one tile per profile carrying its figures and free count.
   const grids = allNodes(info, (node) => node.props?.className === 'vst-tiles')

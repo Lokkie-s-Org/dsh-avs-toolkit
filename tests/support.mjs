@@ -342,11 +342,11 @@ export function makeSnapshotStore(initial) {
 let cachedDescriptor = null
 
 /**
- * Legacy React double used when a test does not mount components: elements
+ * Bare React double used when a test does not mount components: elements
  * collapse to null and state hooks never move. Existing controller tests
  * predate component rendering and rely on this shape.
  */
-const LEGACY_REACT = {
+const BARE_REACT_DOUBLE = {
   createElement: () => null,
   useState: () => [false, () => {}],
   useEffect: () => {},
@@ -354,16 +354,16 @@ const LEGACY_REACT = {
 }
 
 /** The React implementation the client module's facade currently delegates to. */
-let activeReact = LEGACY_REACT
+let activeReact = BARE_REACT_DOUBLE
 
 /**
  * Swap the React implementation the loaded client module sees. Tests mount
  * components through `mountComponent` (which installs its own harness); the
- * default restores the legacy double afterwards.
- * @param impl - the replacement implementation, or null to restore legacy.
+ * default restores the bare double afterwards.
+ * @param impl - the replacement implementation, or null to restore the bare double.
  */
 export function setReactModule(impl) {
-  activeReact = impl ?? LEGACY_REACT
+  activeReact = impl ?? BARE_REACT_DOUBLE
 }
 
 /** Stable primitive-component mocks: inspectable nodes, never expanded. */
@@ -527,9 +527,6 @@ export function makeBridgeFace(handlers) {
  *   `remote.avsToolkit` (resolved through `ctx.get`) when `$mount`
  *   runs; `{mountFails: true}` makes `$mount` reject. Remote namespaces are
  *   never own properties of the remote object — the registry mirrors that.
- *   `{legacyScope}` is served for the legacy plugin namespace
- *   (`vm-session-toolkit`) that the import action reads; undefined (the
- *   default) means no legacy settings are available.
  * @returns the module plus recorded registrations and handles.
  */
 export async function loadClientModule(scope, credentials, options = {}) {
@@ -611,7 +608,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
       },
     },
     configForms: {
-      get: (name) => (name === 'vm-session-toolkit' ? options.legacyScope : scope),
+      get: () => scope,
       whileServed: (_names, fn) => fn(),
     },
     slots: {
