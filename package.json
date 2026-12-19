@@ -1,8 +1,22 @@
 {
-  "name": "dsh-avs-toolkit",
+  "name": "@lokkie-s-org/dsh-avs-toolkit",
   "version": "0.1.0",
-  "description": "AVS Toolkit — the session_exec tool, the vm_session MCP connection, and the bundled VM session coordination and review skills",
+  "description": "AVS Toolkit — the session_exec tool, the vm_session MCP connection, and the bundled VM session coordination and review skills for DeepSeek Harness",
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "vm-session",
+    "mcp"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lokkie-s-Org/dsh-avs-toolkit.git"
@@ -22,6 +36,9 @@
     "./icon": "./icon.svg"
   },
   "files": [
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
     "index.js",
     "bridge.js",
     "client.js",
