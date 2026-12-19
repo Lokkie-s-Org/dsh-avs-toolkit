@@ -69,9 +69,6 @@ brings VM-session workflows to DSH in one install:
    the plugin. The token value itself is written to the DSH credentials
    store, never to the settings file.
 
-Migrating from an older `vm-session-toolkit` install? See
-[docs/migration-from-vm-session-toolkit.md](docs/migration-from-vm-session-toolkit.md).
-
 ## Development
 
 ```sh
