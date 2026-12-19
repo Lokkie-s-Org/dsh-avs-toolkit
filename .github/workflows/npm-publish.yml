@@ -20,7 +20,7 @@ jobs:
         run: npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm publish --access public --provenance=false
         env:
