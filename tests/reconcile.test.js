@@ -8,7 +8,7 @@ import { apply } from '../src/index.js'
 import { makeHostCtx, sleep } from './support.mjs'
 
 const DEFAULT_ROW = {
-  serverName: 'vm_session',
+  serverName: 'avs',
   transport: 'streamable-http',
   url: 'http://127.0.0.1:8787/mcp',
   headers: { Authorization: 'Bearer ${credential:VM_SESSION_MCP_TOKEN}' },

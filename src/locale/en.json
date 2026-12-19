@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AVS Toolkit",
-    "description": "Adds the session_exec tool for running shell commands inside allocated VM sessions over direct SSH, connects the vm_session MCP server, bundles the VM session coordination and code review skills, and exposes Web UI settings for the MCP connection and the exec wrapper.",
+    "description": "Adds the avs_exec tool for running shell commands inside allocated VM sessions over direct SSH, connects the avs MCP server, bundles the VM session coordination and code review skills, and exposes Web UI settings for the MCP connection and the exec wrapper.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -3,10 +3,10 @@
 A [DeepSeek Harness](https://github.com/deepseek-ai/dsh) (DSH) bundle that
 brings VM-session workflows to DSH in one install:
 
-- **`session_exec` model tool** — runs a shell command inside an allocated VM
+- **`avs_exec` model tool** — runs a shell command inside an allocated VM
   session through the local `vm-session-exec` SSH wrapper. Commands never
   execute on the host; results come back as `{ exit_code, stdout, stderr }`.
-- **`vm_session` MCP connection** — an `mcp-avs` MCP client row (streamable
+- **`avs` MCP connection** — an `mcp-avs` MCP client row (streamable
   HTTP) that provides the session lifecycle tools (`session_create`,
   `session_status`, `session_mount`, `session_destroy`, and friends).
 - **Bundled skills** — `vm-session-coordination` (coordinator workflow for
@@ -23,9 +23,10 @@ brings VM-session workflows to DSH in one install:
 | npm package | `@lokkie-s-org/dsh-avs-toolkit` |
 | DSH bundle / host id | `dsh-avs-toolkit` |
 | MCP row id | `mcp-avs` |
+| MCP server name | `avs` |
 | Remote namespace | `avsToolkit` |
 | Display name | AVS Toolkit |
-| Model tool | `session_exec` |
+| Model tool | `avs_exec` |
 | Skills | `vm-session-coordination`, `session-review` |
 
 ## Requirements
@@ -33,7 +34,7 @@ brings VM-session workflows to DSH in one install:
 - DeepSeek Harness 0.3.0-rc.4 or compatible (peer dependencies:
   `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-tools`,
   `@deepseek-ai/dsh-typert-protocol`, `@deepseek-ai/schemastery`).
-- A `vm_session` MCP server reachable on loopback (default
+- An `avs` MCP server reachable on loopback (default
   `http://127.0.0.1:8787/mcp`). This release supports the loopback deployment
   only; the `Authorization` header carries a bearer credential, so remote
   endpoints are refused by the settings form.
@@ -60,7 +61,7 @@ brings VM-session workflows to DSH in one install:
    | Field | Default | Notes |
    |---|---|---|
    | MCP host | `127.0.0.1` | Loopback only: `127.0.0.1`, `localhost` or `::1`. |
-   | MCP port | `8787` | Port of the vm_session MCP server. |
+   | MCP port | `8787` | Port of the avs MCP server. |
    | Credential reference | empty → `VM_SESSION_MCP_TOKEN` | Environment-variable-shaped name the MCP `Authorization` header resolves. Stored credential wins; launch environment, project `.env` and harness-home `.env` are fallbacks. |
    | Wrapper path | empty | Absolute path to `vm-session-exec`; falls back to `execBinEnv`, then to `PATH`. |
    | Wrapper env variable | empty | Name of the environment variable holding the wrapper path. |

@@ -3,7 +3,7 @@
  *
  * Serves the bundle's Web settings UI through the Typert Remote gateway: a
  * `avsToolkit` namespace with four read-only methods (`status`,
- * `sessions`, `capacity`, `profiles`) backed by the vm_session MCP tools.
+ * `sessions`, `capacity`, `profiles`) backed by the avs MCP tools.
  * The gateway discovers the service through source-mode claims (a registered
  * `TypertRemoteService` whose prototype carries `Remote` markers), so
  * constructing {@link ToolkitRemoteGateway} inside the plugin is sufficient
@@ -29,12 +29,12 @@ import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 /** Wire namespace and Cordis service key of the settings bridge. */
 export const BRIDGE_REMOTE_NS = 'avsToolkit'
 
-/** MCP tools the bridge reads; all ship with the vm_session server. */
-export const SESSION_LIST_TOOL = 'mcp__vm_session__session_list'
-export const SESSION_CAPACITY_TOOL = 'mcp__vm_session__session_capacity'
-export const SESSION_PROFILES_TOOL = 'mcp__vm_session__session_profiles'
+/** MCP tools the bridge reads; all ship with the avs server. */
+export const SESSION_LIST_TOOL = 'mcp__avs__session_list'
+export const SESSION_CAPACITY_TOOL = 'mcp__avs__session_capacity'
+export const SESSION_PROFILES_TOOL = 'mcp__avs__session_profiles'
 /** Passive per-session read; supplies the mount point fields session_list lacks. */
-export const SESSION_STATUS_TOOL = 'mcp__vm_session__session_status'
+export const SESSION_STATUS_TOOL = 'mcp__avs__session_status'
 
 /**
  * How many per-sid session_status reads run at once during one enrichment

@@ -1,7 +1,7 @@
 /**
  * AVS Toolkit.
  *
- * Registers the `session_exec` model tool, which forwards shell commands into
+ * Registers the `avs_exec` model tool, which forwards shell commands into
  * an allocated VM session through the local `vm-session-exec` SSH wrapper and
  * never executes them on the host, plus the bundled `vm-session-coordination`
  * and `session-review` skills.
@@ -17,7 +17,7 @@
  *
  * The plugin also serves the bundle's dedicated Web settings section through
  * the `avsToolkit` Remote namespace (see ./bridge.js): a connection
- * summary plus allowlisted reads of the vm_session MCP tools (sessions,
+ * summary plus allowlisted reads of the avs MCP tools (sessions,
  * capacity, profiles), so operators can watch live session state next to the
  * settings that steer it.
  *
@@ -46,12 +46,12 @@ export const inject = ['tools', 'skills', 'credentials']
  * notifying this plugin through `loader/volatile-update`.
  */
 export const Config = z.object({
-  /** Loopback host of the vm_session MCP server. */
+  /** Loopback host of the avs MCP server. */
   mcpHost: z.string().default('127.0.0.1').volatile()
-    .description('Loopback host of the vm_session MCP server: 127.0.0.1, localhost or ::1. This release supports the loopback deployment only; a remote endpoint is refused because the Authorization header carries a bearer credential.'),
-  /** Port of the vm_session MCP server. */
+    .description('Loopback host of the avs MCP server: 127.0.0.1, localhost or ::1. This release supports the loopback deployment only; a remote endpoint is refused because the Authorization header carries a bearer credential.'),
+  /** Port of the avs MCP server. */
   mcpPort: z.number().step(1).min(1).max(65535).default(8787).volatile()
-    .description('Port of the vm_session MCP server.'),
+    .description('Port of the avs MCP server.'),
   /** Credential reference (environment-variable-shaped name) the MCP Authorization header reads. */
   mcpTokenEnv: z.string().default('').volatile()
     .description('Credential reference the MCP Authorization header resolves, e.g. VM_SESSION_MCP_TOKEN. The stored credential wins; the launch environment, project .env and harness-home .env are fallbacks. Empty means VM_SESSION_MCP_TOKEN.'),
@@ -102,7 +102,7 @@ const MCP_ENTRY_ID = 'mcp-avs'
  */
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1'])
 /** serverName of the reconciled MCP row. */
-const MCP_SERVER_NAME = 'vm_session'
+const MCP_SERVER_NAME = 'avs'
 /** Credential reference used when mcpTokenEnv is empty; matches the launch environment variable. */
 const DEFAULT_TOKEN_REF = 'VM_SESSION_MCP_TOKEN'
 /** MCP row tool-call budget, kept identical to the bundled patch config. */
@@ -138,7 +138,7 @@ function resolveExecBin(config) {
   const direct = String(readField(config, 'execBin') ?? '').trim()
   if (direct !== '') {
     if (!isAbsolute(direct)) {
-      throw new Error(`session_exec: execBin must be an absolute path, got "${direct}"`)
+      throw new Error(`avs_exec: execBin must be an absolute path, got "${direct}"`)
     }
     return direct
   }
@@ -146,11 +146,11 @@ function resolveExecBin(config) {
   if (envName !== '') {
     const value = process.env[envName]
     if (typeof value !== 'string' || value.trim() === '') {
-      throw new Error(`session_exec: environment variable ${envName} (execBinEnv) is not set; set it to the absolute path of the wrapper or configure execBin instead`)
+      throw new Error(`avs_exec: environment variable ${envName} (execBinEnv) is not set; set it to the absolute path of the wrapper or configure execBin instead`)
     }
     const path = value.trim()
     if (!isAbsolute(path)) {
-      throw new Error(`session_exec: environment variable ${envName} must hold an absolute path, got "${path}"`)
+      throw new Error(`avs_exec: environment variable ${envName} must hold an absolute path, got "${path}"`)
     }
     return path
   }
@@ -270,7 +270,7 @@ async function reconcileMcpRow(ctx, config) {
 }
 
 /**
- * Build the `session_exec` tool definition reading its wrapper path per call.
+ * Build the `avs_exec` tool definition reading its wrapper path per call.
  * Exported for the bundle's test suite; the runtime surface is apply/Config.
  * @param config - the plugin's running configuration object.
  * @param marginSec - outer execution budget added to the guest timeout
@@ -279,10 +279,10 @@ async function reconcileMcpRow(ctx, config) {
  */
 export function buildExecTool(config, marginSec = TIMEOUT_MARGIN_SEC) {
   return defineTool({
-    name: 'session_exec',
+    name: 'avs_exec',
     description:
       'Execute a command inside an allocated VM session via direct SSH. Never executes the command on the Mac. '
-      + 'The session must already exist; allocate, inspect and retire sessions through the vm_session MCP tools.',
+      + 'The session must already exist; allocate, inspect and retire sessions through the avs MCP tools.',
     parameters: {
       sid: {
         type: 'string',
@@ -347,19 +347,19 @@ export function buildExecTool(config, marginSec = TIMEOUT_MARGIN_SEC) {
             return
           }
           if (exec.signal?.aborted) {
-            reject(new Error('session_exec cancelled'))
+            reject(new Error('avs_exec cancelled'))
             return
           }
           if (typeof error.code !== 'number') {
             // Spawn failure, local timeout kill, or buffer overflow: surface as a tool error.
             if (error.code === 'ENOENT') {
-              reject(new Error(`session_exec: wrapper "${bin}" was not found; install vm-session-exec on the host PATH or configure the wrapper in the dsh-avs-toolkit settings`))
+              reject(new Error(`avs_exec: wrapper "${bin}" was not found; install vm-session-exec on the host PATH or configure the wrapper in the dsh-avs-toolkit settings`))
             } else if (error.code === 'EACCES') {
-              reject(new Error(`session_exec: wrapper "${bin}" is not executable; check its file mode or configure the wrapper in the dsh-avs-toolkit settings`))
+              reject(new Error(`avs_exec: wrapper "${bin}" is not executable; check its file mode or configure the wrapper in the dsh-avs-toolkit settings`))
             } else if (error.killed || error.signal != null) {
               // execFile's own timeout fired: the wrapper outlived the outer
               // budget (guest timeout plus lifecycle margin).
-              reject(new Error(`session_exec: the wrapper exceeded the execution budget (command timeout ${timeoutSec}s + ${marginSec}s lifecycle margin) and was terminated; the guest command timeout is enforced by the wrapper itself`))
+              reject(new Error(`avs_exec: the wrapper exceeded the execution budget (command timeout ${timeoutSec}s + ${marginSec}s lifecycle margin) and was terminated; the guest command timeout is enforced by the wrapper itself`))
             } else {
               reject(error)
             }
@@ -392,7 +392,7 @@ const SKILL_META = {
   'vm-session-coordination': {
     description:
       'Coordinate VM Session MCP lifecycle, guest Git SSH preparation, resource capacity and allocation, '
-      + 'leases and recovery, and delegation of native session_exec work. Use when allocating, preparing, '
+      + 'leases and recovery, and delegation of native avs_exec work. Use when allocating, preparing, '
       + 'resizing or retiring an agent VM.',
   },
   'session-review': {
@@ -435,7 +435,7 @@ const skillProvider = {
 }
 
 /**
- * Register the session_exec tool, the bundled skill provider, and the MCP row
+ * Register the avs_exec tool, the bundled skill provider, and the MCP row
  * reconciler that keeps the mcp-avs connection pointed at the configured
  * host, port and credential reference.
  * @param ctx - plugin context carrying the tool and skill registries.
@@ -447,7 +447,7 @@ export function apply(ctx, config) {
 
   // Settings bridge: the `avsToolkit` Remote namespace serving the
   // bundle's Web settings section (status/sessions/capacity/profiles over the
-  // vm_session MCP tools). The host gateway claims the namespace from this
+  // avs MCP tools). The host gateway claims the namespace from this
   // registered service; the client half mounts its own contribution.
   if (ctx.credentials !== undefined) {
     const bridge = createToolkitBridge({

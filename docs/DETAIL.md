@@ -9,7 +9,7 @@ readout of the session registry.
 
 ## Tools
 
-### session_exec
+### avs_exec
 
 Runs a command inside an existing VM session through the local
 `vm-session-exec` SSH wrapper. The command never executes on the host. It
@@ -34,7 +34,7 @@ running command the same way.
 
 ## MCP connection
 
-The bundle inserts the `vm_session` MCP client (streamable-HTTP), which
+The bundle inserts the `avs` MCP client (streamable-HTTP), which
 provides the session lifecycle tools: `session_create`, `session_status`,
 `session_mount`, `session_destroy`, and the rest. The row's `Authorization`
 header is a credential template — `Bearer ${credential:<ref>}` — that the MCP
@@ -80,7 +80,7 @@ conventional name, which stays editable.
 | Mode | Input | Effect |
 |---|---|---|
 | Default (from PATH) | none | Resolves `vm-session-exec` from the host's PATH. |
-| Custom path | `execBin` | The absolute path, resolved per `session_exec` call. |
+| Custom path | `execBin` | The absolute path, resolved per `avs_exec` call. |
 | Environment variable | `execBinEnv` | The named variable holds the wrapper path, read at call time. |
 
 Call-time resolution order: `execBin`, then `env[execBinEnv]`, then
@@ -121,7 +121,7 @@ entirely. It shows:
 
 The data comes from a host-side Remote service in the `avsToolkit`
 namespace, installed by the plugin apply when the credentials service is
-available. It executes the `vm_session` MCP tools (`session_list`,
+available. It executes the `avs` MCP tools (`session_list`,
 `session_capacity`, `session_profiles`) behind four methods:
 
 | Method | Arguments | Returns |
@@ -159,7 +159,7 @@ Requirements on the target DSH instance:
   it imports the host's `vm_session` Python package and reads the VM session
   state and token files from the user's configuration directories — so it is
   deliberately not bundled here and no local path is baked into the plugin.
-- A reachable vm_session MCP server (host/port above) and an auth token in the
+- A reachable avs MCP server (host/port above) and an auth token in the
   credentials store or the environment.
 
 The profile must not also insert an `mcp-avs` row: two entries with the

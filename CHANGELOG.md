@@ -11,11 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `session_exec` model tool: runs a shell command inside an allocated VM
+- `avs_exec` model tool: runs a shell command inside an allocated VM
   session through the local `vm-session-exec` SSH wrapper; never executes on
   the host. Returns `{ exit_code, stdout, stderr }` with per-stream output
   capped at 128 KiB.
-- `mcp-avs` MCP client row (`vm_session`, streamable HTTP) with a credential
+- `mcp-avs` MCP client row (`avs`, streamable HTTP) with a credential
   template `Authorization` header resolved at runtime (stored credential,
   launch environment, project `.env`, then harness-home `.env`).
 - Bundled skills `vm-session-coordination` and `session-review`.

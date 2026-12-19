@@ -1,5 +1,5 @@
 /**
- * session_exec tool tests: output handling (including the non-zero-exit
+ * avs_exec tool tests: output handling (including the non-zero-exit
  * regression), input validation, fail-closed wrapper resolution, literal
  * argument forwarding, cancellation, and the outer execution budget.
  */
@@ -180,7 +180,7 @@ test('cancellation via abort signal rejects as cancelled', async () => {
   const pending = tool.execute(VALID, { signal: controller.signal })
   await sleep(150)
   controller.abort()
-  await assert.rejects(pending, /session_exec cancelled/)
+  await assert.rejects(pending, /avs_exec cancelled/)
 })
 
 test('outer execution budget kills a stuck wrapper (R2)', async () => {

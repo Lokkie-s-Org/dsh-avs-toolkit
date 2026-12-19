@@ -1,7 +1,7 @@
 {
   "name": "@lokkie-s-org/dsh-avs-toolkit",
   "version": "0.1.0",
-  "description": "AVS Toolkit — the session_exec tool, the vm_session MCP connection, and the bundled VM session coordination and review skills for DeepSeek Harness",
+  "description": "AVS Toolkit — the avs_exec tool, the avs MCP connection, and the bundled VM session coordination and review skills for DeepSeek Harness",
   "license": "MIT",
   "type": "module",
   "engines": {
