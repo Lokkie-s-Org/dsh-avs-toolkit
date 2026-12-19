@@ -455,9 +455,13 @@ export function apply(ctx, config) {
       credentials: ctx.credentials,
       getConfig: () => config,
       getUrl: () => {
-        // Same loopback fallback as reconciliation: report the URL the row is
-        // reconciled to, never a refused non-loopback endpoint.
-        return mcpDesiredConfig(config, '127.0.0.1').url
+        // Report the accepted configured loopback endpoint. Invalid values
+        // fall back to the same safe endpoint used during reconciliation.
+        try {
+          return mcpDesiredConfig(config).url
+        } catch {
+          return mcpDesiredConfig(config, '127.0.0.1').url
+        }
       },
       logger: ctx.logger,
     })

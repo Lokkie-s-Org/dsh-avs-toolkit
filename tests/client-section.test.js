@@ -97,7 +97,7 @@ test('registers the settings section and its nav icon under the shared id', asyn
   assert.equal(typeof icon.component, 'function')
   // The bundle.config registration is untouched.
   const page = injection(loaded, 'plugins.bundle.config')
-  assert.equal(page.desc.key, 'dsh-avs-toolkit')
+  assert.equal(page.desc.key, '@lokkie-s-org/dsh-avs-toolkit')
 })
 
 test('the nav icon renders an inert inline SVG glyph', async () => {

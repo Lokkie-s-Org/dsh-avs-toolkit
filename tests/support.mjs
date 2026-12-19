@@ -638,7 +638,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
     on: () => {},
   }
   module.apply(ctx)
-  const desc = registered.find((entry) => entry.key === 'dsh-avs-toolkit')
+  const desc = registered.find((entry) => entry.key === '@lokkie-s-org/dsh-avs-toolkit')
   return {
     module,
     ctx,

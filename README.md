@@ -42,15 +42,18 @@ brings VM-session workflows to DSH in one install:
 
 ## Installation
 
-1. Install the package into your DSH profile:
+1. In DSH **Plugins → Add plugin**, install the package directory or published
+   package `@lokkie-s-org/dsh-avs-toolkit`. If using the profile package
+   manager, install it with:
 
    ```sh
    npm install @lokkie-s-org/dsh-avs-toolkit
    ```
 
-2. The bundle inserts two Cordis rows via `cordis.patch.yml`: the plugin
-   (`dsh-avs-toolkit`) and the MCP client row (`mcp-avs`). Restart DSH so the
-   loader applies the patch.
+2. Select/enable the `dsh-avs-toolkit` bundle in the DSH Plugin Manager. Package
+   installation alone does not activate a bundle. The bundle then inserts the
+   plugin row and `mcp-avs` MCP client row; restart DSH if requested by the
+   manager.
 
 3. Open **Settings → AVS Toolkit** (or Plugins → AVS Toolkit) and set:
 

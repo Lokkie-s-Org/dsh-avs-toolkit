@@ -37,8 +37,8 @@ window.__ModuleLoader__.load({
 
     /** Host config namespace (the plugin entry id) this page edits. */
     const TOOLKIT_NS = 'dsh-avs-toolkit'
-    /** This bundle's package name: the plugins.bundle.config slot key. */
-    const BUNDLE_NAME = 'dsh-avs-toolkit'
+    /** Published package name used as the plugins.bundle.config slot key. */
+    const BUNDLE_PACKAGE = '@lokkie-s-org/dsh-avs-toolkit'
     /** Locale namespace owned by this module. */
     const NS = 'avsToolkit'
     /** Credential reference used by the stored-token mode and seeded in env mode. */
@@ -458,7 +458,7 @@ window.__ModuleLoader__.load({
     function bridgeOptionsCodec(method) {
       return {
         mode: 'strict',
-        typeSymbol: `${BUNDLE_NAME}/${BRIDGE_REMOTE_NS}/${method}/options`,
+        typeSymbol: `${BUNDLE_PACKAGE}/${BRIDGE_REMOTE_NS}/${method}/options`,
         create: () => {
           throw new Error(`dsh-avs-toolkit: ${method} options are decoded by the Host`)
         },
@@ -476,9 +476,9 @@ window.__ModuleLoader__.load({
      */
     function bridgeContribution() {
       return {
-        package: BUNDLE_NAME,
+        package: BUNDLE_PACKAGE,
         descriptors: BRIDGE_METHODS.map(method => ({
-          id: `${BUNDLE_NAME}#${BRIDGE_REMOTE_NS}/${method}`,
+          id: `${BUNDLE_PACKAGE}#${BRIDGE_REMOTE_NS}/${method}`,
           service: BRIDGE_REMOTE_NS,
           namespace: BRIDGE_REMOTE_NS,
           method,
@@ -1689,7 +1689,7 @@ window.__ModuleLoader__.load({
         )
         ctx.effect(() => ctx.configForms.whileServed([TOOLKIT_NS], () => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
           name: 'plugins.bundle.config',
-          key: BUNDLE_NAME,
+          key: BUNDLE_PACKAGE,
           locale: NS,
           inject: () => controller.inject(),
         }, ToolkitPage))), 'dsh-avs-toolkit: settings page')

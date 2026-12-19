@@ -10,7 +10,7 @@
 #     another environment-variable-shaped name.
 - insert:
     - id: dsh-avs-toolkit
-      name: 'dsh-avs-toolkit'
+      name: '@lokkie-s-org/dsh-avs-toolkit'
     - id: mcp-avs
       name: '@deepseek-ai/dsh-mcp-client'
       config:

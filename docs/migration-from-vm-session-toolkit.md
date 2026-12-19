@@ -10,13 +10,12 @@ The migration is additive: installing AVS Toolkit does not touch the legacy
 plugin or its configuration. You review and stage the imported values before
 anything is committed, then retire the legacy install yourself.
 
-## 1. Install the bundle
+## 1. Install and activate the bundle
 
-```sh
-npm install @lokkie-s-org/dsh-avs-toolkit
-```
-
-Restart DSH so the loader applies `cordis.patch.yml`, which inserts the
+Install `@lokkie-s-org/dsh-avs-toolkit` from **Plugins → Add plugin** (or with
+`npm install` in the profile), then select/enable the `dsh-avs-toolkit` bundle
+in the DSH Plugin Manager. Package installation alone does not activate the
+bundle. Restart DSH if the manager requests it; activation inserts the
 `dsh-avs-toolkit` plugin and the `mcp-avs` MCP row.
 
 ## 2. Import legacy settings (optional but recommended)
