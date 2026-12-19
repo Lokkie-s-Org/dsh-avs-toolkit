@@ -1,0 +1,50 @@
+{
+  "name": "dsh-avs-toolkit",
+  "version": "0.1.0",
+  "description": "AVS Toolkit — the session_exec tool, the vm_session MCP connection, and the bundled VM session coordination and review skills",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lokkie-s-Org/dsh-avs-toolkit.git"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./bridge": "./bridge.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "bridge.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "assets",
+    "docs",
+    "tests",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# AVS Toolkit, all-in-one:
+#   - the session_exec tool + bundled coordination/review skills. Its settings
+#     are volatile fields editable from the Plugins page (web UI); the plugin
+#     reconciles the mcp-avs row below whenever they change.
+#   - the vm_session MCP connection. Authorization is a credential template
+#     resolved at runtime by the MCP client: a stored credential (saved from
+#     the settings page) wins, falling back to the launch environment, the
+#     project .env, and the harness-home .env — in that order. The reference
+#     name defaults to VM_SESSION_MCP_TOKEN; the settings page can point it at
+#     another environment-variable-shaped name.
+- insert:
+    - id: dsh-avs-toolkit
+      name: 'dsh-avs-toolkit'
+    - id: mcp-avs
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: vm_session
+        transport: streamable-http
+        url: http://127.0.0.1:8787/mcp
+        headers:
+          Authorization: 'Bearer ${credential:VM_SESSION_MCP_TOKEN}'
+        expandTemplates: true
+        toolCallTimeoutMs: 900000
+        failOnStartupError: true
