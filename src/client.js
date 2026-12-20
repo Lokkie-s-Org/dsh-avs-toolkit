@@ -18,7 +18,7 @@
  * UI components via the seeded `@deepseek-ai/dsh-client-ui-primitives`.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-avs-toolkit',
+  id: '@lokkie-s-org/dsh-avs-toolkit',
   factory(require) {
     const React = require('react')
     const h = React.createElement

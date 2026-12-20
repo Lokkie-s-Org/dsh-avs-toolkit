@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Fixed
+
+- Register the Web UI client module under the published package name `@lokkie-s-org/dsh-avs-toolkit`, allowing DSH Web to sync the plugin and render its settings surfaces.
+
 ## [0.2.0]
 
 ### Changed
@@ -38,7 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   namespace.
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
-[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.1.0
