@@ -638,6 +638,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
   const desc = registered.find((entry) => entry.key === '@lokkie-s-org/dsh-avs-toolkit')
   return {
     module,
+    descriptor,
     ctx,
     face: desc.inject(),
     store: stores.at(-1),
