@@ -1,0 +1,19 @@
+# Dependencies and packaging artifacts
+node_modules/
+*.tgz
+package-lock.json
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*~
+
+# Test and coverage output
+coverage/
+*.lcov
+.nyc_output/
+
+# Local environment files (never commit real credentials)
+.env
+.env.*
+!.env.example
