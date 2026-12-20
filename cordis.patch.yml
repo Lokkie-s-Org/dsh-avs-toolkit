@@ -13,6 +13,7 @@
       name: '@lokkie-s-org/dsh-avs-toolkit'
     - id: mcp-avs
       name: '@deepseek-ai/dsh-mcp-client'
+      inject: ['credentials']
       config:
         serverName: avs
         transport: streamable-http

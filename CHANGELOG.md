@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixed
+
+- Inject the `credentials` provider into the `mcp-avs` MCP client row so DSH 0.3.0-rc.4 can resolve the `VM_SESSION_MCP_TOKEN` credential template during clean startup.
+
 ## [0.1.0]
 
 ### Added
@@ -25,5 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   namespace.
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
-[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.1.0
