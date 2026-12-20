@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2]
+
+### Fixed
+
+- Pin the published package ID in the client regression test and expose the module descriptor from the shared test loader, keeping DSH Web synchronization coverage explicit.
+
 ## [0.2.1]
 
 ### Fixed
@@ -44,7 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   namespace.
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
-[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.1.1
