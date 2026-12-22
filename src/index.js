@@ -35,10 +35,12 @@ import { createToolkitBridge, installToolkitRemote } from './bridge.js'
 /** Plugin identity. */
 export const name = 'dsh-avs-toolkit'
 /**
- * Services required by this plugin: the tool and skill registries, plus the
- * credentials service the settings bridge reports token configuration from.
+ * Services required by this plugin: the tool and skill registries. The
+ * credentials service is optional — apply() degrades gracefully without it,
+ * so compositions that do not provide it still activate the plugin (and its
+ * avs_exec tool) instead of silently staying pending.
  */
-export const inject = ['tools', 'skills', 'credentials']
+export const inject = ['tools', 'skills']
 
 /**
  * Plugin configuration. All fields are volatile: the settings service exposes

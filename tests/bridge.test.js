@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import { apply } from '../src/index.js'
+import { apply, inject } from '../src/index.js'
 import {
   BRIDGE_CALL_TIMEOUT_MS,
   BRIDGE_REMOTE_NS,
@@ -581,5 +581,15 @@ test('apply skips the bridge when the credentials service is unavailable', async
     host.logs.debug.some((message) => message.includes('settings bridge not installed')),
     true,
     'a deployment without credentials keeps the tool and reconciler but skips the bridge',
+  )
+})
+
+test('the inject contract keeps credentials optional so child compositions still activate the plugin', () => {
+  assert.ok(inject.includes('tools'), 'the tool registry is a hard requirement')
+  assert.ok(inject.includes('skills'), 'the skill registry is a hard requirement')
+  assert.equal(
+    inject.includes('credentials'),
+    false,
+    'credentials must stay optional; apply() degrades gracefully without it, so compositions lacking the service still activate avs_exec',
   )
 })

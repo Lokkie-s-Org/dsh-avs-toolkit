@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3]
+
+### Fixed
+
+- Make the `credentials` service optional in the plugin inject contract (`['tools', 'skills']`). Compositions that do not provide credentials — such as subagent child realms — now activate the plugin and register `avs_exec` instead of silently staying pending; `apply()` already degraded gracefully without it.
+
 ## [0.2.2]
 
 ### Fixed
@@ -50,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   namespace.
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
-[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.0
