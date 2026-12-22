@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4]
+
+### Fixed
+
+- Read the optional `credentials` service through `ctx.get('credentials')` in `apply()` instead of direct property access. Cordis rejects undeclared service reads (`cannot get property "credentials" without inject`), so the 0.2.3 inject simplification broke plugin loading in every composition; the settings bridge now installs when credentials are provided and degrades gracefully when they are not. The test-host context mock enforces the same cordis read contract.
+
 ## [0.2.3]
 
 ### Fixed

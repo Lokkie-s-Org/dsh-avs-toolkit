@@ -593,3 +593,29 @@ test('the inject contract keeps credentials optional so child compositions still
     'credentials must stay optional; apply() degrades gracefully without it, so compositions lacking the service still activate avs_exec',
   )
 })
+
+test('apply installs the settings bridge when the credentials service is provided', async () => {
+  const host = makeHostCtx({ entries: [], credentials: { describe: async () => ({ source: 'test' }) } })
+  apply(host.ctx, {})
+  await sleep(20)
+  assert.ok(
+    host.registrations.some((entry) => entry.name === BRIDGE_REMOTE_NS),
+    'the gateway service registers under the avsToolkit namespace',
+  )
+  assert.equal(
+    host.logs.warn.some((message) => message.includes('settings bridge not installed')),
+    false,
+    'a composition with credentials installs the bridge without warnings',
+  )
+})
+
+test('the host ctx mock enforces cordis inject semantics for undeclared services', () => {
+  const host = makeHostCtx({ entries: [] })
+  assert.throws(
+    () => host.ctx.credentials,
+    /cannot get property "credentials" without inject/,
+    'undeclared service reads throw, mirroring the real context proxy',
+  )
+  assert.ok(host.ctx.tools, 'declared inject services read fine')
+  assert.equal(typeof host.ctx.get, 'function', 'core context API reads fine')
+})

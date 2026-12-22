@@ -58,16 +58,25 @@ export function parseArgv(logText) {
 
 /**
  * Build a plugin context mock capturing everything the reconciler touches.
- * @param options - initial entries list and editor implementation.
+ * The mock enforces cordis's read contract: reading a service-style property
+ * the plugin does not declare in `inject` throws, exactly like the real
+ * context proxy; optional services are resolved through ctx.get().
+ * @param options - initial entries list, the optional provided credentials
+ *   service, and editor implementation.
  * @returns the mock plus its recorded state.
  */
-export function makeHostCtx({ entries = [] } = {}) {
+export function makeHostCtx({ entries = [], credentials } = {}) {
   const editCalls = []
+  const registrations = []
   const logs = { debug: [], info: [], warn: [], error: [] }
   const listeners = new Map()
   const effectDisposers = []
   let editImpl = async () => {}
-  const ctx = {
+  const provide = (name, value) => {
+    registrations.push({ name, value })
+    return () => {}
+  }
+  const base = {
     logger: {
       debug: (message) => logs.debug.push(message),
       info: (message) => logs.info.push(message),
@@ -77,6 +86,7 @@ export function makeHostCtx({ entries = [] } = {}) {
     tools: { register: () => {} },
     skills: { registerProvider: () => {} },
     get(name) {
+      if (name === 'credentials') return credentials
       if (name === 'configEditor') {
         return {
           edit: async (entry, fn) => {
@@ -97,10 +107,26 @@ export function makeHostCtx({ entries = [] } = {}) {
       effectDisposers.push(dispose)
       return dispose
     },
+    provide,
+    reflect: { provide, props: {} },
   }
+  // Cordis special properties (isSpecialProperty): symbols, reserved words,
+  // numeric indices and underscore-prefixed names bypass the inject guard.
+  const special = (prop) => typeof prop === 'symbol' || ['prototype', 'then'].includes(prop) || String(prop).startsWith('_') || parseInt(prop).toString() === prop
+  // Core context API cordis mixes in without any inject declaration.
+  const coreApi = new Set(['get', 'set', 'provide', 'accessor', 'mixin', 'runtime', 'effect', 'inject', 'plugin', 'on', 'once', 'parallel', 'emit', 'serial', 'bail', 'waterfall'])
+  // The plugin's declared inject services (src/index.js).
+  const injected = new Set(['tools', 'skills'])
+  const ctx = new Proxy(base, {
+    get(target, prop) {
+      if (special(prop) || coreApi.has(prop) || injected.has(prop) || Reflect.has(target, prop)) return Reflect.get(target, prop)
+      throw new Error(`cannot get property "${prop}" without inject`)
+    },
+  })
   return {
     ctx,
     editCalls,
+    registrations,
     logs,
     listeners,
     effectDisposers,

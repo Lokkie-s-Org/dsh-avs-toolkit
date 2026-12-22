@@ -51,6 +51,10 @@ brings AVS session workflows to DSH in one install:
    npm install @lokkie-s-org/dsh-avs-toolkit
    ```
 
+   Profiles that define a `pnpm-workspace.yaml` install at the workspace root:
+   use `pnpm add -w @lokkie-s-org/dsh-avs-toolkit` (the DSH plugin manager does
+   this automatically).
+
 2. Select/enable the `dsh-avs-toolkit` bundle in the DSH Plugin Manager. Package
    installation alone does not activate a bundle. The bundle then inserts the
    plugin row and `mcp-avs` MCP client row; restart DSH if requested by the

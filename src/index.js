@@ -36,9 +36,12 @@ import { createToolkitBridge, installToolkitRemote } from './bridge.js'
 export const name = 'dsh-avs-toolkit'
 /**
  * Services required by this plugin: the tool and skill registries. The
- * credentials service is optional — apply() degrades gracefully without it,
- * so compositions that do not provide it still activate the plugin (and its
- * avs_exec tool) instead of silently staying pending.
+ * credentials service is optional — apply() reads it through ctx.get(),
+ * which resolves provided services without an inject declaration, and
+ * degrades gracefully when it is absent, so compositions that do not
+ * provide it still activate the plugin (and its avs_exec tool) instead of
+ * silently staying pending. Note: direct property access (ctx.credentials)
+ * would throw under cordis unless the service were declared in inject.
  */
 export const inject = ['tools', 'skills']
 
@@ -451,10 +454,14 @@ export function apply(ctx, config) {
   // bundle's Web settings section (status/sessions/capacity/profiles over the
   // avs MCP tools). The host gateway claims the namespace from this
   // registered service; the client half mounts its own contribution.
-  if (ctx.credentials !== undefined) {
+  // credentials is optional and deliberately not declared in inject: read
+  // it through ctx.get(), which returns undefined when no composition
+  // provides it, instead of a property access cordis would reject.
+  const credentials = ctx.get('credentials')
+  if (credentials !== undefined) {
     const bridge = createToolkitBridge({
       tools: ctx.tools,
-      credentials: ctx.credentials,
+      credentials,
       getConfig: () => config,
       getUrl: () => {
         // Report the accepted configured loopback endpoint. Invalid values
