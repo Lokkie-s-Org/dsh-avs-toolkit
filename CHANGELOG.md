@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5]
+
+### Fixed
+
+- Install the settings bridge lazily when the optional `credentials` service appears. `apply()` previously read `ctx.get('credentials')` once at mount; if the toolkit fiber mounted before the credentials service was provided, the bridge silently never installed for the fiber's lifetime and the Settings UI reported `/api/avsToolkit/status: HTTP 404` until the plugin row was toggled. Installation is now attempted immediately and retried on the fiber-scoped `internal/service` event for `credentials`, guarded to at most once per mount.
+
 ## [0.2.4]
 
 ### Fixed
