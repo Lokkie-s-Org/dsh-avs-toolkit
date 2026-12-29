@@ -609,6 +609,83 @@ test('apply installs the settings bridge when the credentials service is provide
   )
 })
 
+test('apply installs the bridge immediately when credentials is present at apply()', async () => {
+  const host = makeHostCtx({ entries: [], credentials: { describe: async () => ({ source: 'test' }) } })
+  apply(host.ctx, {})
+  await sleep(20)
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    1,
+    'the gateway registers exactly once at mount time',
+  )
+  assert.equal(
+    host.listeners.has('internal/service'),
+    false,
+    'no late-provision subscription is needed when the immediate attempt succeeds',
+  )
+})
+
+test('apply installs the bridge when credentials is provided after apply()', async () => {
+  const host = makeHostCtx({ entries: [] })
+  apply(host.ctx, {})
+  await sleep(20)
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    0,
+    'the bridge is not installed while credentials is absent',
+  )
+  assert.equal(
+    typeof host.listeners.get('internal/service'),
+    'function',
+    'apply subscribes to internal/service for a late credentials provision',
+  )
+  // Unrelated service appearances must not install the bridge.
+  host.listeners.get('internal/service')('loader', {})
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    0,
+    'only a credentials appearance triggers installation',
+  )
+  host.provideCredentials({ describe: async () => ({ source: 'late' }) })
+  await sleep(20)
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    1,
+    'the gateway registers once credentials appears after mount',
+  )
+})
+
+test('apply does not install the bridge (and does not throw) when credentials never appears', async () => {
+  const host = makeHostCtx({ entries: [] })
+  assert.doesNotThrow(() => apply(host.ctx, {}))
+  await sleep(20)
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    0,
+    'graceful degradation: no gateway registration without credentials',
+  )
+  assert.equal(
+    host.logs.warn.some((message) => message.includes('settings bridge not installed')),
+    false,
+    'a never-provided credentials service degrades quietly',
+  )
+})
+
+test('apply installs the bridge at most once even if credentials is provided repeatedly', async () => {
+  const host = makeHostCtx({ entries: [] })
+  apply(host.ctx, {})
+  await sleep(20)
+  host.provideCredentials({ describe: async () => ({ source: 'first' }) })
+  host.provideCredentials({ describe: async () => ({ source: 'second' }) })
+  host.listeners.get('internal/service')('credentials', { describe: async () => ({ source: 'third' }) })
+  await sleep(20)
+  assert.equal(
+    host.registrations.filter((entry) => entry.name === BRIDGE_REMOTE_NS).length,
+    1,
+    'repeated internal/service appearances install the bridge at most once per apply()',
+  )
+})
+
 test('the host ctx mock enforces cordis inject semantics for undeclared services', () => {
   const host = makeHostCtx({ entries: [] })
   assert.throws(

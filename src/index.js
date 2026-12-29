@@ -456,9 +456,18 @@ export function apply(ctx, config) {
   // registered service; the client half mounts its own contribution.
   // credentials is optional and deliberately not declared in inject: read
   // it through ctx.get(), which returns undefined when no composition
-  // provides it, instead of a property access cordis would reject.
-  const credentials = ctx.get('credentials')
-  if (credentials !== undefined) {
+  // provides it, instead of a property access cordis would reject. The
+  // fiber may mount before the credentials service is provided, so install
+  // lazily: attempt immediately, and if it is still absent subscribe (fiber-
+  // scoped, so unload disposes it) to internal/service and retry when the
+  // 'credentials' service appears. A guard keeps installation at most once
+  // per apply() even if the event fires repeatedly.
+  let bridgeInstalled = false
+  const installBridge = () => {
+    if (bridgeInstalled) return
+    const credentials = ctx.get('credentials')
+    if (credentials === undefined) return
+    bridgeInstalled = true
     const bridge = createToolkitBridge({
       tools: ctx.tools,
       credentials,
@@ -475,8 +484,13 @@ export function apply(ctx, config) {
       logger: ctx.logger,
     })
     installToolkitRemote(ctx, bridge, ctx.logger)
-  } else {
+  }
+  installBridge()
+  if (!bridgeInstalled) {
     ctx.logger?.debug?.('dsh-avs-toolkit: credentials service unavailable; settings bridge not installed')
+    ctx.on('internal/service', (name) => {
+      if (name === 'credentials') installBridge()
+    })
   }
 
   // Single-flight reconciliation: a run in flight is never overlapped,

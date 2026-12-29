@@ -65,13 +65,16 @@ export function parseArgv(logText) {
  *   service, and editor implementation.
  * @returns the mock plus its recorded state.
  */
-export function makeHostCtx({ entries = [], credentials } = {}) {
+export function makeHostCtx({ entries = [], credentials: initialCredentials } = {}) {
   const editCalls = []
   const registrations = []
   const logs = { debug: [], info: [], warn: [], error: [] }
   const listeners = new Map()
   const effectDisposers = []
   let editImpl = async () => {}
+  // Mutable so tests can simulate a credentials service provided after
+  // apply() mounts (the lazy-bridge path), mirroring cordis's late provide.
+  let credentials = initialCredentials
   const provide = (name, value) => {
     registrations.push({ name, value })
     return () => {}
@@ -131,6 +134,17 @@ export function makeHostCtx({ entries = [], credentials } = {}) {
     listeners,
     effectDisposers,
     setEditImpl(impl) { editImpl = impl },
+    /**
+     * Simulate cordis providing (or re-providing) the credentials service
+     * after mount: the backing store ctx.get('credentials') reads becomes
+     * visible and any internal/service listener is notified with
+     * ('credentials', value), as ctx.provide() does in cordis.
+     * @param value - the credentials service to provide.
+     */
+    provideCredentials(value) {
+      credentials = value
+      listeners.get('internal/service')?.('credentials', value)
+    },
   }
 }
 
