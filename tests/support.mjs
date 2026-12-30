@@ -564,7 +564,7 @@ export function makeBridgeFace(handlers) {
  * @param scope - settings scope the controller binds.
  * @param credentials - credentials remote mock.
  * @param options - `{bridgeFace}` serves it as the cordis service
- *   `remote.avsToolkit` (resolved through `ctx.get`) when `$mount`
+ *   `remote:avsToolkit` (resolved through `ctx.get`) when `$mount`
  *   runs; `{mountFails: true}` makes `$mount` reject. Remote namespaces are
  *   never own properties of the remote object — the registry mirrors that.
  * @returns the module plus recorded registrations and handles.
@@ -619,7 +619,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
   }
   const module = descriptor.factory(fakeRequire)
   // Cordis-style service registry: namespaces are services keyed
-  // `remote.<ns>`, resolved through ctx.get, never own properties of remote.
+  // `remote:<ns>`, resolved through ctx.get, never own properties of remote.
   const services = new Map()
   const remote = {
     credentials: credentials.api,
@@ -631,7 +631,7 @@ export async function loadClientModule(scope, credentials, options = {}) {
   remote.$mount = async (contribution) => {
     mounts.push(contribution)
     if (options.mountFails === true) throw new Error('remotes: package already registered')
-    if (options.bridgeFace !== undefined) services.set('remote.avsToolkit', options.bridgeFace)
+    if (options.bridgeFace !== undefined) services.set('remote:avsToolkit', options.bridgeFace)
   }
   const ctx = {
     locale: {

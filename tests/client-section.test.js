@@ -184,7 +184,7 @@ test('a mounted-but-absent namespace service and a refused mount both mark the b
   const quiet = await setup()
   await quiet.face.ensureInfo()
   assert.equal(quiet.mounts.length, 1, 'the contribution was offered once')
-  assert.equal(quiet.ctx.get('remote.avsToolkit'), undefined, 'no provider registered the service key')
+  assert.equal(quiet.ctx.get('remote:avsToolkit'), undefined, 'no provider registered the service key')
   assert.equal(quiet.bridgeStore.get().phase, 'unavailable', 'a resolved mount without a service stays unavailable')
 
   // A refused mount (duplicate package registration) is swallowed as unavailable.
@@ -203,7 +203,7 @@ test('the bridge face is reached through the service key, never a remote propert
   }).face })
   await loaded.face.ensureInfo()
   assert.equal(loaded.bridgeStore.get().phase, 'ready', 'a served namespace reaches ready')
-  assert.ok(loaded.services.get('remote.avsToolkit'), 'the mount provided the cordis service key')
+  assert.ok(loaded.services.get('remote:avsToolkit'), 'the mount provided the cordis service key')
   assert.equal(Object.prototype.hasOwnProperty.call(loaded.ctx.remote, 'avsToolkit'), false,
     'namespaces are not own properties of the remote object (the production shape)')
 })

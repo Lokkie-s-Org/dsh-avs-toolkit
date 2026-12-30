@@ -510,7 +510,7 @@ window.__ModuleLoader__.load({
       /**
        * The bridge namespace service, or undefined when it is not mounted (or
        * the host half never installed it). Remote namespaces are cordis
-       * services keyed `remote.<ns>` — a child fiber of the Remote service
+       * services keyed `remote:<ns>` — a child fiber of the Remote service
        * provides them globally through its own context, so property access on
        * `ctx.remote` never resolves them; the scoped `ctx.get` lookup is the
        * supported read and answers undefined while no fiber provides the key.
@@ -518,7 +518,7 @@ window.__ModuleLoader__.load({
        */
       namespace() {
         try {
-          return this.ctx.get(`remote.${BRIDGE_REMOTE_NS}`)
+          return this.ctx.get(`remote:${BRIDGE_REMOTE_NS}`)
         } catch {
           return undefined
         }
@@ -1515,7 +1515,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.credentials', 'configForms'],
+      inject: ['slots', 'locale', 'remote', 'remote:credentials', 'configForms'],
       /**
        * Mount the settings page while the Host serves the toolkit namespace,
        * the dedicated settings section, and its nav icon.

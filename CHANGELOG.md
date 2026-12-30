@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Changed
+
+- Widen the peer ranges for `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-typert-protocol` from the exact `0.3.0-rc.4` pin to `>=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.5.0-0`, so the toolkit installs on both DSH 0.3.x and 0.4.x prereleases (a plain `>=0.3.0-0 <0.5.0-0` would exclude `0.4.0` prereleases). `@deepseek-ai/schemastery` stays at `~3.20.1`.
+- Migrate Cordis associated-service keys from the dot form to the colon form used by DSH 0.4: the client inject entry `remote.credentials` becomes `remote:credentials`, and the bridge namespace lookup uses `ctx.get('remote:<ns>')` instead of `ctx.get('remote.<ns>')`. JS property access (`ctx.remote.…`) is unchanged.
+
 ## [0.2.5]
 
 ### Fixed
@@ -68,7 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   namespace.
 - CI workflow running the `node:test` suite and an `npm pack --dry-run`.
 
-[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.3.0
 [0.2.3]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Lokkie-s-Org/dsh-avs-toolkit/releases/tag/v0.2.1
