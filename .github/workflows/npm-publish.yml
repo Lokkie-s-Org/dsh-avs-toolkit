@@ -9,7 +9,7 @@ on:
 
 jobs:
   publish:
-    runs-on: [self-hosted, Linux, X64, general]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
